@@ -11,6 +11,8 @@
   <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/thoughtpunch/postscanmail-mcp/ci.yml?label=CI" alt="CI" /></a>
 </p>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-thoughtpunch-postscanmail-mcp-df163b4b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-thoughtpunch-postscanmail-mcp-df163b4b)
+
 # postscanmail-mcp *(Unofficial)*
 
 > [!IMPORTANT]
