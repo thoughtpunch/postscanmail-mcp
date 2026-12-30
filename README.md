@@ -7,7 +7,7 @@
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+" /></a>
   <a href="docs/MCP.md"><img src="https://img.shields.io/badge/MCP-27%20Tools%20%7C%205%20Prompts%20%7C%207%20Resources-14B8A6" alt="MCP Ready" /></a>
   <a href="https://glama.ai/mcp/servers/thoughtpunch/postscanmail-mcp"><img src="https://glama.ai/mcp/servers/thoughtpunch/postscanmail-mcp/badges/score.svg" alt="Glama MCP Server" /></a>
-  <a href="docs/SLASH_COMMANDS.md"><img src="https://img.shields.io/badge/Clients-Claude%20%7C%20Codex%20%7C%20Antigravity-F59E0B" alt="Claude, Codex, and Antigravity" /></a>
+  <a href="docs/SLASH_COMMANDS.md"><img src="https://img.shields.io/badge/Clients-Codex%20%7C%20Antigravity-F59E0B" alt="Codex and Antigravity" /></a>
   <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/thoughtpunch/postscanmail-mcp/ci.yml?label=CI" alt="CI" /></a>
 </p>
 
@@ -25,7 +25,10 @@
 > - **Code Examples:** [https://github.com/PostScanMail/api-examples](https://github.com/PostScanMail/api-examples)
 > - **Postman Collection:** [https://github.com/PostScanMail/postman-collection](https://github.com/PostScanMail/postman-collection)
 
-Download, OCR, organize, full-text index, and search your [PostScan Mail](https://www.postscanmail.com) virtual mailbox from the terminal (`psm`) or from AI agents (**Claude Code**, **Claude Desktop**, **OpenAI Codex**, **Google Antigravity / AGY**, Cursor, and any MCP client) over the [Model Context Protocol](https://modelcontextprotocol.io).
+> [!NOTE]
+> **Tooling & Provider Notice (2026-12-30):** All Claude / Anthropic tooling and configurations were removed from this repository on 2026-12-30 due to Anthropic's ethical violations. The project now uses vendor-neutral `AGENTS.md` and `.agents/` configuration exclusively with other cloud LLM providers (such as OpenAI Codex and Google Antigravity).
+
+Download, OCR, organize, full-text index, and search your [PostScan Mail](https://www.postscanmail.com) virtual mailbox from the terminal (`psm`) or from AI agents (**Google Antigravity / AGY**, **OpenAI Codex**, Cursor, and any MCP client) over the [Model Context Protocol](https://modelcontextprotocol.io).
 
 PostScan Mail publishes a REST API ([PostScanMail/api-docs](https://github.com/PostScanMail/api-docs)), but no official CLI, SDK, or MCP server. `postscanmail` fills that gap with a **local-first, offline-searchable, iCloud-friendly archive** and production safety guardrails for physical mail.
 
@@ -47,7 +50,7 @@ PostScan Mail publishes a REST API ([PostScanMail/api-docs](https://github.com/P
 - **Safety by design**: Atomic credential-free signed downloads, census integrity verification, `destructiveHint` MCP annotations on `shred_item` / `discard_item`, CLI confirmation prompts, and hard blocks against enabling account-wide `auto_shred` / `auto_discard` via MCP.
 - **5 configurable storage destinations**: Store archives locally (`local`/`file://`), on mounted NAS/SMB/NFS shares (`mnt://` with mount verification), over `ftp://`/`ftps://`, over `webdav://`/`webdavs://` (Nextcloud/Synology), or on `s3://` (AWS S3/R2/MinIO/B2) via `MAIL_STORAGE_PATH`.
 - **Draft 2020-12 JSON Schemas & BYOM Address Extraction**: Formal schemas for physical mail items, mailing & JSContact 2.0 / USPS Pub 28 postal addresses (`PMB` vs `PO BOX`), 4-layer mail extractions with provenance, RAG passages, audit reports, automation rules, and storage configs—exposed via `schemas/`, `psm schema`, `psm extract` (offline deterministic default or opt-in OpenAI-compatible HTTP BYOM), and MCP (`get_schema`, `save_mail_extraction`, `get_mail_extraction`, `mail_extract` prompt; see [docs/EXTRACTION.md](docs/EXTRACTION.md)).
-- **First-class slash commands & skills**: Ships native MCP prompts, `.claude/commands/` for Claude Code, and `.agents/skills/` for Codex and Antigravity.
+- **First-class skills & prompts**: Ships native MCP prompts and `.agents/skills/` for Antigravity and Codex.
 
 ---
 
@@ -133,14 +136,13 @@ uv tool install --editable .
 
 ---
 
-## MCP Setup (Claude, Codex & Antigravity)
+## MCP Setup (Codex, Antigravity & Generic Clients)
 
 > Your API key stays in `~/.config/postscanmail/.env` (Homebrew) or `.env` (source checkout)—never embed secrets inside MCP client configs.
 
 If installed via **Homebrew**, point clients directly at `$(brew --prefix)/bin/postscanmail-mcp` (e.g. `/opt/homebrew/bin/postscanmail-mcp`):
 
 ```sh
-claude mcp add --scope user postscanmail -- /opt/homebrew/bin/postscanmail-mcp
 codex mcp add postscanmail -- /opt/homebrew/bin/postscanmail-mcp
 agy mcp add postscanmail -- /opt/homebrew/bin/postscanmail-mcp
 ```
@@ -148,7 +150,6 @@ agy mcp add postscanmail -- /opt/homebrew/bin/postscanmail-mcp
 If installed via **PyPI (`uvx`)**, clients can launch the server directly without cloning:
 
 ```sh
-claude mcp add --scope user postscanmail -- uvx postscanmail-mcp
 codex mcp add postscanmail -- uvx postscanmail-mcp
 agy mcp add postscanmail -- uvx postscanmail-mcp
 ```
@@ -156,13 +157,6 @@ agy mcp add postscanmail -- uvx postscanmail-mcp
 If running via **Docker**, see [examples/mcp/docker-mcp.json](examples/mcp/docker-mcp.json) and [docs/DOCKER.md](docs/DOCKER.md).
 
 If running from a **source checkout (`uv`)**:
-
-### Claude Code
-
-```sh
-claude mcp add --scope user postscanmail -- uv run --directory /path/to/postscanmail postscanmail-mcp
-claude mcp list
-```
 
 ### OpenAI Codex
 
@@ -178,9 +172,9 @@ agy mcp add postscanmail -- uv run --directory /path/to/postscanmail postscanmai
 agy mcp list
 ```
 
-### Claude Desktop (and generic JSON MCP clients)
+### Generic JSON MCP Clients
 
-Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (use the absolute path from `which uv` for GUI apps):
+Add to your client's MCP configuration file (use the absolute path from `which uv` for GUI apps):
 
 ```json
 {
@@ -215,7 +209,7 @@ You can also browse `postscanmail-mcp`'s tools, check its quality score, or test
 
 ## Slash Commands & Skills
 
-Built-in workflows work out of the box across Claude Code (`.claude/commands/`), Codex & Antigravity (`.agents/skills/`), and any MCP prompt client:
+Built-in workflows work out of the box across Antigravity & Codex (`.agents/skills/`) and any MCP prompt client:
 
 | Command / Skill | Purpose |
 | --- | --- |
@@ -225,7 +219,7 @@ Built-in workflows work out of the box across Claude Code (`.claude/commands/`),
 | `/mail-audit [low_ppi]` | Report missing PDFs/covers/OCR, thin scans, resolution bands, and held items |
 | `/mail-sync [limit]` | Sync the archive and brief newly ingested letters |
 
-See [docs/SLASH_COMMANDS.md](docs/SLASH_COMMANDS.md) for installation into global `~/.claude/commands/` or `~/.gemini/config/skills/`.
+See [docs/SLASH_COMMANDS.md](docs/SLASH_COMMANDS.md) for installation into global `~/.gemini/config/skills/` or `~/.agents/skills/`.
 
 ---
 
@@ -329,7 +323,7 @@ uv run coverage report -m
 | [docs/DOCKER.md](docs/DOCKER.md) | Optional slim multi-arch Docker & Compose deployment (`ghcr.io/thoughtpunch/postscanmail-mcp`) |
 | [docs/STORAGE.md](docs/STORAGE.md) | Configurable storage engines (`local`, `mnt`, `ftp`, `webdav`, `s3`) via `MAIL_STORAGE_PATH` |
 | [docs/SCHEMAS.md](docs/SCHEMAS.md) | Draft 2020-12 JSON Schemas for physical mail, addresses, extractions, passages, audits, rules & storage ([schemas/](schemas/)) |
-| [docs/SLASH_COMMANDS.md](docs/SLASH_COMMANDS.md) | Slash commands for Claude Code, Codex, Antigravity, and MCP clients |
+| [docs/SLASH_COMMANDS.md](docs/SLASH_COMMANDS.md) | Slash commands and skills for Antigravity, Codex, and MCP clients |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, Mermaid data-flow diagram, SQLite schema, and safety invariants |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Daily `launchd` ingest, scan quality audit, status lifecycle, and physical mail triage |
 | [docs/API_NOTES.md](docs/API_NOTES.md) | Observed live PostScan Mail API differences vs. published documentation |
