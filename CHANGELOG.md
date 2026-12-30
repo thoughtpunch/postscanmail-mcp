@@ -13,7 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **2026-12-30**: Migrated repository agent instructions and skills to vendor-neutral `AGENTS.md`, `.agents/`, and `.codex/` configuration for Antigravity and Codex, exclusively targeting non-Anthropic cloud LLM providers.
 - Updated repository hero header (`assets/header.png`) to a Swiss/industrial schematic diagram showing physical mail flowing through local OCR + AI Agent (MCP) into structured address, data, and SQLite FTS5 archive outputs.
+
+### Removed
+
+- **2026-12-30**: Removed all Claude / Anthropic tooling and configuration (`CLAUDE.md`, `.claude/`) due to Anthropic's ethical violations.
 
 ## [0.3.1] - 2026-12-09
 
