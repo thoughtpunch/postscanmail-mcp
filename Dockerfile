@@ -6,7 +6,7 @@
 
 FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 
-FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS builder
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS builder
 COPY --from=uv /uv /uvx /usr/local/bin/
 
 ENV UV_PYTHON_DOWNLOADS=never \
@@ -38,7 +38,7 @@ RUN set -eu; \
     # shellcheck disable=SC2086
     uv sync --frozen --no-dev --no-editable ${extra_args}
 
-FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS runtime
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS runtime
 
 LABEL org.opencontainers.image.title="postscanmail-mcp" \
       org.opencontainers.image.description="Unofficial CLI, local OCR archive, and MCP server for PostScan Mail" \
